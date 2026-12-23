@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROGRAMART — Таен коледен куест за Гого и Роско</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #faf4e6;
+      --grid: rgba(168, 152, 125, 0.22);
+      --note: #fff8e7;
+      --note-border: #e5d2ad;
+      --ink: #2b3a4a;
+      --muted: #5a6775;
+      --mint: #2ec4a9;
+      --mint-dark: #1ea38b;
+      --sun: #f6bd41;
+      --coral: #ef6f6c;
+      --sky: #4ea8de;
+      --purple: #9b72cf;
+      --lantern-glow: rgba(246, 189, 65, 0.35);
+      --shadow: 0 18px 40px rgba(43, 58, 74, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Snowflakes visible on warm paper */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -28px;
+      color: rgba(78, 168, 222, 0.45);
+      text-shadow: 0 0 6px rgba(246, 189, 65, 0.35);
+      user-select: none;
+      animation: driftDown linear infinite;
+    }
+
+    @keyframes driftDown {
+      0% { transform: translateY(-24px) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(108vh) translateX(34px) rotate(180deg); opacity: 0; }
+    }
+
+    /* Confetti */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(108vh) rotate(720deg);
+        opacity: 0.95;
+      }
+    }
+
+    /* Garland */
+    .garland-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 104px;
+      pointer-events: none;
+      z-index: 2;
+      animation: garlandSway 5s ease-in-out infinite alternate;
+      transform-origin: top center;
+    }
+
+    @keyframes garlandSway {
+      from { transform: rotate(-0.8deg); }
+      to { transform: rotate(0.8deg); }
+    }
+
+    .garland-wrap svg { width: 100%; height: 100%; display: block; }
+
+    .bulb {
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+    .bulb:nth-child(even) { animation-delay: 0.6s; }
+    .bulb:nth-child(3n) { animation-delay: 1.1s; }
+
+    @keyframes twinkle {
+      from { opacity: 0.55; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1.14); }
+    }
+
+    /* Floating Maker Decorations */
+    .deco {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.94;
+      filter: drop-shadow(0 8px 14px rgba(43, 58, 74, 0.14));
+    }
+
+    .deco-lego-tl { top: 96px; left: 24px; animation: floatA 4.8s ease-in-out infinite; }
+    .deco-lego-tr { top: 108px; right: 28px; animation: floatB 5.4s ease-in-out infinite; }
+    .deco-microbit-bl { bottom: 26px; left: 26px; animation: floatB 5.1s ease-in-out infinite; }
+    .deco-microbit-tr { top: 240px; right: 22px; animation: floatA 4.5s ease-in-out infinite; }
+    .deco-pencil-br { bottom: 24px; right: 28px; animation: floatA 5.7s ease-in-out infinite; }
+    .deco-pencil-bl { bottom: 170px; left: 18px; animation: floatB 4.9s ease-in-out infinite; }
+
+    @keyframes floatA {
+      0%, 100% { transform: translateY(0) rotate(-14deg); }
+      50% { transform: translateY(-10px) rotate(-9deg); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translateY(0) rotate(15deg); }
+      50% { transform: translateY(10px) rotate(20deg); }
+    }
+
+    @media (max-width: 960px) { .deco { display: none; } }
+
+    /* Main Card */
+    .workshop-card {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 46px;
+      background: rgba(250, 244, 230, 0.96);
+      border: 2px solid #e6d7ba;
+      border-radius: 28px;
+      padding: 28px 26px 24px;
+      box-shadow: var(--shadow), 0 0 42px var(--lantern-glow);
+      transition: box-shadow 0.45s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fffdf7;
+      border: 2px solid #d9c59e;
+      color: var(--ink);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      box-shadow: 0 3px 0 #e3d3b3;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .domain-chip {
+      background: #eef6fc;
+      border: 2px dashed #4ea8de;
+      color: var(--ink);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .sound-btn {
+      background: #fffdf7;
+      color: var(--ink);
+      border: 2px solid #d9c59e;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Logo — fixed all 10 letters */
+    .logo {
+      margin: 4px 0 0;
+      text-align: center;
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: clamp(2.1rem, 6vw, 3.5rem);
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .logo span {
+      display: inline-block;
+      -webkit-text-stroke: 1.8px #2b3a4a;
+      text-shadow: 0 4px 0 rgba(43, 58, 74, 0.16);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .logo:hover span:nth-child(odd) { transform: translateY(-6px) rotate(-4deg); }
+    .logo:hover span:nth-child(even) { transform: translateY(4px) rotate(4deg); }
+    .logo.bounce span { animation: letterHop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes letterHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-14px) scale(1.12); }
+    }
+
+    .logo span:nth-child(1)  { color: #ef6f6c; }
+    .logo span:nth-child(2)  { color: #f6bd41; }
+    .logo span:nth-child(3)  { color: #52b788; }
+    .logo span:nth-child(4)  { color: #4ea8de; }
+    .logo span:nth-child(5)  { color: #9b72cf; }
+    .logo span:nth-child(6)  { color: #ef6f6c; }
+    .logo span:nth-child(7)  { color: #f6bd41; }
+    .logo span:nth-child(8)  { color: #2ec4a9; }
+    .logo span:nth-child(9)  { color: #4ea8de; }
+    .logo span:nth-child(10) { color: #9b72cf; }
+
+    .subtitle {
+      margin: 8px 0 18px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Progress Bar */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto 22px;
+      max-width: 580px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 22px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: #fffdf8;
+      padding: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16.6%;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ef6f6c 0 14px,
+        #f6bd41 14px 28px,
+        #52b788 28px 42px,
+        #4ea8de 42px 56px
+      );
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .progress-pct {
+      font-weight: 800;
+      font-size: 0.95rem;
+      min-width: 46px;
+      text-align: right;
+    }
+
+    /* Note Sheet */
+    .note-sheet {
+      background: var(--note);
+      border: 1.5px solid var(--note-border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 20px rgba(139, 115, 75, 0.12);
+    }
+
+    .step { display: none; animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .step.active { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    p { margin: 0 0 14px; font-size: 1.06rem; line-height: 1.65; }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      font-weight: 800;
+      transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active { transform: translateY(2px) scale(0.99); }
+
+    .btn-option {
+      background: #fffdf8;
+      color: var(--ink);
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 1rem;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .btn-option:hover { background: #fef3d6; transform: translateX(3px); }
+    .btn-option.selected {
+      background: #d8f5ee;
+      border-color: var(--mint-dark);
+      box-shadow: 0 3px 0 var(--mint-dark);
+    }
+
+    .btn-mint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mint);
+      color: #ffffff;
+      padding: 13px 24px;
+      font-size: 1.06rem;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .btn-mint:hover { background: var(--mint-dark); transform: translateY(-2px); }
+
+    .btn-ghost {
+      background: #fffdf8;
+      color: var(--muted);
+      padding: 11px 18px;
+      font-size: 0.96rem;
+      border-color: #c9b793;
+      box-shadow: 0 3px 0 #c9b793;
+    }
+    .btn-ghost:hover { color: var(--ink); background: #fef3d6; }
+
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-next { display: none; }
+    .btn-next.show { display: inline-flex; }
+
+    /* Step 1: Dual Pad */
+    .dual-pad {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin: 18px 0;
+      align-items: center;
+    }
+
+    .hand-btn {
+      padding: 18px 16px;
+      font-size: 1.05rem;
+      background: #fffdf8;
+      color: var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      animation: gentlePulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .hand-btn.ready {
+      background: #d8f5ee;
+      border-color: var(--mint-dark);
+      box-shadow: 0 4px 0 var(--mint-dark), 0 0 22px rgba(46, 196, 169, 0.45);
+      animation: none;
+    }
+
+    .status-pill {
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f1e6cf;
+      color: var(--muted);
+    }
+
+    .hand-btn.ready .status-pill { background: var(--mint); color: #fff; }
+
+    .bridge-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e9dcc2;
+      overflow: hidden;
+      margin: 4px 0 12px;
+    }
+
+    .bridge-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky), var(--mint), var(--sun));
+      transition: width 0.4s ease;
+    }
+
+    /* Step 2: Lantern */
+    .lantern-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fffdf6;
+      border: 2px dashed #d9c59e;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+
+    .lantern-orb {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #e5e7eb;
+      transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .lantern-orb.gold { background: #f6bd41; box-shadow: 0 0 18px #f6bd41; transform: scale(1.1); }
+    .lantern-orb.mint { background: #2ec4a9; box-shadow: 0 0 18px #2ec4a9; transform: scale(1.1); }
+    .lantern-orb.sky  { background: #4ea8de; box-shadow: 0 0 18px #4ea8de; transform: scale(1.1); }
+
+    /* Step 3: Sleigh */
+    .sleigh-track {
+      position: relative;
+      height: 48px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e7f3fb, #fff7e3);
+      border: 2px solid #cbd9e6;
+      margin: 12px 0 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .sleigh-mover {
+      position: absolute;
+      top: 5px;
+      left: 8%;
+      font-size: 1.7rem;
+      transition: left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: sleighBob 1.3s ease-in-out infinite alternate;
+    }
+
+    @keyframes sleighBob {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+
+    .parcel-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fffdf6;
+      border: 2px dashed #d9c59e;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+
+    .options { display: grid; gap: 10px; margin: 14px 0; }
+    .inline-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .feedback { min-height: 24px; font-weight: 800; color: #15803d; margin: 8px 0 4px; }
+
+    /* Finale Sections */
+    .bond-summary {
+      background: #fffdf6;
+      border: 2px solid #e2cfa9;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 12px 0 16px;
+      font-weight: 700;
+    }
+
+    .wish-list { margin: 10px 0 16px 22px; line-height: 1.7; font-weight: 600; }
+
+    /* Interactive Elf Zone (from initial design) */
+    .elf-zone {
+      margin: 18px 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fef6df;
+      border: 2px dashed var(--sun);
+      text-align: center;
+    }
+
+    .elf-btn {
+      background: linear-gradient(135deg, #ef6f6c, #e05350);
+      color: #fff;
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .elf-btn:hover { transform: translateY(-2px); }
+
+    .elf-message {
+      margin-top: 10px;
+      min-height: 24px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Subdomain Mission Cards (from initial design) */
+    .missions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .mission-card {
+      background: #fffdf8;
+      border: 2px solid #d9c59e;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 4px 0 #e6d7ba;
+    }
+
+    .mission-icon { font-size: 1.8rem; margin-bottom: 4px; }
+    .mission-card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--ink); }
+    .mission-card p { font-size: 0.9rem; line-height: 1.45; margin: 0 0 8px; color: var(--muted); }
+    .subdomain-tag {
+      display: inline-block;
+      background: #eef6fc;
+      border: 1.5px solid #4ea8de;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Finale Playground Tabs */
+    .next-frame {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 2px dashed #d6c39f;
+    }
+
+    .next-frame-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: #fffdf8;
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .tab-btn.active {
+      background: #d8f5ee;
+      border-color: var(--mint-dark);
+      box-shadow: 0 3px 0 var(--mint-dark);
+    }
+
+    .game-panel {
+      background: #fffdf8;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .sound-pads {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .pad-btn {
+      padding: 14px 12px;
+      font-size: 0.96rem;
+      background: #fff8e7;
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      text-align: center;
+    }
+
+    .pad-btn.active-beat {
+      background: #d8f5ee;
+      border-color: var(--mint-dark);
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .sequencer-log {
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.94rem;
+      min-height: 22px;
+    }
+
+    .treasure-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    @media (max-width: 520px) {
+      .treasure-grid { grid-template-columns: repeat(4, 1fr); }
+      .note-sheet { padding: 18px 16px; }
+      .workshop-card { padding: 20px 14px; }
+    }
+
+    .tile-btn {
+      aspect-ratio: 1 / 1;
+      font-size: 1.3rem;
+      background: #fef3d6;
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      padding: 0;
+    }
+
+    .tile-btn.found {
+      background: #d8f5ee;
+      border-color: var(--mint-dark);
+      box-shadow: 0 3px 0 var(--mint-dark);
+    }
+
+    .sheet-prompt {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .sheet-chip {
+      background: #eef6fc;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      padding: 0;
+    }
+
+    .swatch.active { transform: scale(1.2); outline: 3px solid rgba(43, 58, 74, 0.25); }
+
+    canvas#drawPad {
+      width: 100%;
+      height: 210px;
+      display: block;
+      border-radius: 10px;
+      border: 1.5px dashed #d9c59e;
+      background: #fffdf8;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Idea Board */
+    .idea-box { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .idea-input {
+      flex: 1 1 240px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--ink);
+      background: #fffdf8;
+      font-family: inherit;
+      font-size: 0.98rem;
+    }
+
+    .idea-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .idea-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fffdf8;
+      border: 1.5px solid #d9c59e;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+    }
+
+    .idea-del {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 999px;
+      width: 26px;
+      height: 26px;
+      font-size: 0.95rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Christmas Lights Garland -->
+  <div class="garland-wrap" aria-hidden="true">
+    <svg viewBox="0 0 1200 110" preserveAspectRatio="none">
+      <path d="M0,18 Q150,78 300,24 T600,32 T900,20 T1200,40" fill="none" stroke="#2b3a4a" stroke-width="3.5" />
+      <circle class="bulb" cx="95" cy="48" r="9" fill="#ef6f6c" />
+      <circle class="bulb" cx="205" cy="54" r="9" fill="#f6bd41" />
+      <circle class="bulb" cx="365" cy="36" r="9" fill="#2ec4a9" />
+      <circle class="bulb" cx="485" cy="44" r="9" fill="#4ea8de" />
+      <circle class="bulb" cx="675" cy="40" r="9" fill="#f6bd41" />
+      <circle class="bulb" cx="805" cy="32" r="9" fill="#ef6f6c" />
+      <circle class="bulb" cx="985" cy="34" r="9" fill="#2ec4a9" />
+      <circle class="bulb" cx="1110" cy="46" r="9" fill="#4ea8de" />
+    </svg>
+  </div>
+
+  <!-- Floating LEGO, micro:bit & Pencil Decorations -->
+  <svg class="deco deco-lego-tl" width="76" height="48" viewBox="0 0 76 48" aria-hidden="true">
+    <rect x="6" y="14" width="64" height="30" rx="6" fill="#4ea8de" stroke="#2b3a4a" stroke-width="2.5" />
+    <rect x="14" y="6" width="14" height="9" rx="3" fill="#4ea8de" stroke="#2b3a4a" stroke-width="2.5" />
+    <rect x="33" y="6" width="14" height="9" rx="3" fill="#4ea8de" stroke="#2b3a4a" stroke-width="2.5" />
+    <rect x="52" y="6" width="14" height="9" rx="3" fill="#4ea8de" stroke="#2b3a4a" stroke-width="2.5" />
+  </svg>
+
+  <svg class="deco deco-lego-tr" width="76" height="48" viewBox="0 0 76 48" aria-hidden="true">
+    <rect x="6" y="14" width="64" height="30" rx="6" fill="#ef6f6c" stroke="#2b3a4a" stroke-width="2.5" />
+    <rect x="16" y="6" width="16" height="9" rx="3" fill="#ef6f6c" stroke="#2b3a4a" stroke-width="2.5" />
+    <rect x="44" y="6" width="16" height="9" rx="3" fill="#ef6f6c" stroke="#2b3a4a" stroke-width="2.5" />
+  </svg>
+
+  <svg class="deco deco-microbit-bl" width="84" height="68" viewBox="0 0 84 68" aria-hidden="true">
+    <rect x="4" y="4" width="76" height="60" rx="12" fill="#1e293b" stroke="#2b3a4a" stroke-width="2.5" />
+    <g fill="#f6bd41">
+      <rect x="18" y="18" width="6" height="6" rx="1" />
+      <rect x="30" y="18" width="6" height="6" rx="1" />
+      <rect x="48" y="18" width="6" height="6" rx="1" />
+      <rect x="60" y="18" width="6" height="6" rx="1" />
+      <rect x="24" y="38" width="6" height="6" rx="1" />
+      <rect x="39" y="44" width="6" height="6" rx="1" />
+      <rect x="54" y="38" width="6" height="6" rx="1" />
+    </g>
+  </svg>
+
+  <svg class="deco deco-microbit-tr" width="74" height="58" viewBox="0 0 74 58" aria-hidden="true">
+    <rect x="4" y="4" width="66" height="50" rx="10" fill="#1e293b" stroke="#2b3a4a" stroke-width="2.5" />
+    <circle cx="22" cy="29" r="6" fill="#ef6f6c" />
+    <circle cx="52" cy="29" r="6" fill="#2ec4a9" />
+  </svg>
+
+  <svg class="deco deco-pencil-br" width="120" height="24" viewBox="0 0 120 24" aria-hidden="true">
+    <polygon points="0,12 22,3 22,21" fill="#f3d5a5" stroke="#2b3a4a" stroke-width="2" />
+    <polygon points="0,12 8,9 8,15" fill="#2b3a4a" />
+    <rect x="22" y="3" width="84" height="18" fill="#52b788" stroke="#2b3a4a" stroke-width="2" />
+    <rect x="106" y="3" width="12" height="18" rx="3" fill="#ef6f6c" stroke="#2b3a4a" stroke-width="2" />
+  </svg>
+
+  <svg class="deco deco-pencil-bl" width="110" height="22" viewBox="0 0 110 22" aria-hidden="true">
+    <polygon points="0,11 20,2 20,20" fill="#f3d5a5" stroke="#2b3a4a" stroke-width="2" />
+    <rect x="20" y="2" width="76" height="18" fill="#f6bd41" stroke="#2b3a4a" stroke-width="2" />
+    <rect x="96" y="2" width="12" height="18" rx="3" fill="#4ea8de" stroke="#2b3a4a" stroke-width="2" />
+  </svg>
+
+  <main class="workshop-card" id="workshopCard">
+    <div class="top-bar">
+      <div class="badge" id="stepBadge">❄ Ниво 0 · Начало</div>
+      <div class="top-controls">
+        <span class="domain-chip">🌐 programart.site</span>
+        <button type="button" class="sound-btn" id="soundToggle" onclick="toggleSound()">🔔 Звук: ВКЛ</button>
+      </div>
+    </div>
+
+    <h1 class="logo" id="logo" aria-label="PROGRAMART" onclick="hopLogo()">
+      <span>P</span><span>R</span><span>O</span><span>G</span><span>R</span><span>A</span><span>M</span><span>A</span><span>R</span><span>T</span>
+    </h1>
+    <p class="subtitle">Таен коледен куест за Гого и Роско 🎅🎄</p>
+
+    <div class="progress-row">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-pct" id="progressPct">17%</div>
+    </div>
+
+    <section class="note-sheet">
+      <!-- Ниво 0 -->
+      <div class="step active" id="step-0">
+        <p><strong>Хо-хо-хо, Гого и Роско! Успяхте да отворите programart.site!</strong></p>
+        <p>
+          Джуджетата програмисти <strong>Коди</strong>, <strong>Байт</strong> и <strong>Пиксел</strong>
+          сглобиха вашия нов кът в интернет, стигнаха точно дотук… и избягаха да пият горещ шоколад с меденки!
+        </p>
+        <p>
+          За да отключите голямото коледно писмо и дигиталната си работилница, трябва да преминете
+          <strong>четири отборни изпитания</strong> като програмист и художник. Готови ли сте?
+        </p>
+        <div class="actions-row">
+          <button type="button" class="btn-mint" onclick="goToStep(1)">🎁 Да, пускаме мисията! →</button>
+        </div>
+      </div>
+
+      <!-- Ниво 1 -->
+      <div class="step" id="step-1">
+        <p><strong>Ниво 1 – Двоен старт (натиснете и двамата!)</strong></p>
+        <p>
+          Този сайт не се пали с един пръст – нужен е истински братски контакт!
+          <strong>Гого</strong> да натисне бутона за код, а <strong>Роско</strong> – бутона за четка.
+        </p>
+        <div class="dual-pad">
+          <button type="button" class="hand-btn" id="btn-hand-code" onclick="toggleHand('code')">
+            <span>💻 Гого · Ръка за код</span>
+            <span class="status-pill" id="status-code">Чака натискане</span>
+          </button>
+          <button type="button" class="hand-btn" id="btn-hand-art" onclick="toggleHand('art')">
+            <span>🎨 Роско · Ръка за четка</span>
+            <span class="status-pill" id="status-art">Чака натискане</span>
+          </button>
+        </div>
+        <div class="bridge-bar"><div class="bridge-fill" id="bridgeFill"></div></div>
+        <div class="feedback" id="feedback-1"></div>
+        <div class="step-nav">
+          <button type="button" class="btn-ghost" onclick="goToStep(0)">← Назад</button>
+          <button type="button" class="btn-mint btn-next" id="next-1" onclick="goToStep(2)">Към Ниво 2 →</button>
+        </div>
+      </div>
+
+      <!-- Ниво 2 -->
+      <div class="step" id="step-2">
+        <p><strong>Ниво 2 – Мисия „Двоен ключ“</strong></p>
+        <div class="lantern-preview">
+          <div class="lantern-orb" id="lanternOrb"></div>
+          <span id="lanternLabel">Изберете цвят на фенера, за да светне работилницата.</span>
+        </div>
+        <div class="options" style="margin-bottom:14px;">
+          <div style="font-weight:800; margin-bottom:4px;">1. Цвят на общия фенер:</div>
+          <div class="inline-options">
+            <button type="button" class="btn-option" data-lantern="Златен" onclick="pickBondPart('lantern', 'Златен', this)">✨ Златен</button>
+            <button type="button" class="btn-option" data-lantern="Ментовозелен" onclick="pickBondPart('lantern', 'Ментовозелен', this)">🌿 Ментовозелен</button>
+            <button type="button" class="btn-option" data-lantern="Небесносин" onclick="pickBondPart('lantern', 'Небесносин', this)">❄️ Небесносин</button>
+          </div>
+        </div>
+        <div class="options">
+          <div style="font-weight:800; margin-bottom:4px;">2. Общо правило на екипа:</div>
+          <button type="button" class="btn-option" data-rule-id="0" onclick="pickBondPart('rule', 0, this)">
+            Никой не оставя другия сам на трудната част
+          </button>
+          <button type="button" class="btn-option" data-rule-id="1" onclick="pickBondPart('rule', 1, this)">
+            Споделяме победите наполовина, а грешките – по братски
+          </button>
+          <button type="button" class="btn-option" data-rule-id="2" onclick="pickBondPart('rule', 2, this)">
+            Първо помагаме, после се хвалим
+          </button>
+        </div>
+        <div class="feedback" id="feedback-2"></div>
+        <div class="step-nav">
+          <button type="button" class="btn-ghost" onclick="goToStep(1)">← Назад</button>
+          <button type="button" class="btn-mint btn-next" id="next-2" onclick="goToStep(3)">Към Ниво 3 →</button>
+        </div>
+      </div>
+
+      <!-- Ниво 3 -->
+      <div class="step" id="step-3">
+        <p><strong>Ниво 3 – Спасителна операция „Рудолф GPS“</strong></p>
+        <p>
+          Над заснежените върхове Рудолф реши да тества нов маршрут и за малко да обърка комина.
+          Как спасявате доставката като екип?
+        </p>
+        <div class="sleigh-track">
+          <span>Старт</span>
+          <div class="sleigh-mover" id="sleighMover">🛷</div>
+          <span>Комин</span>
+        </div>
+        <div class="options">
+          <button type="button" class="btn-option" data-lvl3="0" onclick="pickSimple(3, this, 'Рудолф прати съобщение: „Вкусно, но ми трябва и посока!“', 36)">
+            А) Хвърляме морков с парашут – да се зарадва първо стомахът!
+          </button>
+          <button type="button" class="btn-option" data-lvl3="1" onclick="pickSimple(3, this, 'Перфектно! Код за посока + цветна стрелка = нула пропуснати комини.', 78)">
+            Б) Пишем код за посока + рисуваме светеща стрелка на покрива!
+          </button>
+          <button type="button" class="btn-option" data-lvl3="2" onclick="pickSimple(3, this, 'Турбо-режимът е включен – шейната прелетя над върховете!', 86)">
+            В) Включваме турбо-режима и се държим здраво за шейната!
+          </button>
+        </div>
+        <div class="feedback" id="feedback-3"></div>
+        <div class="step-nav">
+          <button type="button" class="btn-ghost" onclick="goToStep(2)">← Назад</button>
+          <button type="button" class="btn-mint btn-next" id="next-3" onclick="goToStep(4)">Към Ниво 4 →</button>
+        </div>
+      </div>
+
+      <!-- Ниво 4 -->
+      <div class="step" id="step-4">
+        <p><strong>Ниво 4 – Секретна пратка за PROGRAMART</strong></p>
+        <div class="parcel-banner">
+          <span>📦</span>
+          <span>Джуджетата оставиха таен плик с печат „Да се отвори само от Гого и Роско“. Какво отваряте първо?</span>
+        </div>
+        <div class="options">
+          <button type="button" class="btn-option" data-lvl4="0" onclick="pickSimple(4, this, 'Отключен саундтрак: звънчета, тракане на клавиатура и смях в работилницата!')">
+            А) Саундтрак на работилницата – звънчета, код и моливи
+          </button>
+          <button type="button" class="btn-option" data-lvl4="1" onclick="pickSimple(4, this, 'Картата е готова – първите блокчета и скици вече чакат място на сайта!')">
+            Б) Карта на съкровищата – тайни скици и схеми за LEGO
+          </button>
+          <button type="button" class="btn-option" data-lvl4="2" onclick="pickSimple(4, this, 'Най-силният пакет: празно платно, в което вие пишете правилата!')">
+            В) Празен чертожен лист с надпис „Продължението пишете вие“
+          </button>
+        </div>
+        <div class="feedback" id="feedback-4"></div>
+        <div class="step-nav">
+          <button type="button" class="btn-ghost" onclick="goToStep(3)">← Назад</button>
+          <button type="button" class="btn-mint btn-next" id="next-4" onclick="goToStep(5, true)">🎉 Отключи голямото писмо →</button>
+        </div>
+      </div>
+
+      <!-- Финал -->
+      <div class="step" id="step-5">
+        <p><strong>🎅 Браво, Гого и Роско! Отключихте голямото писмо на PROGRAMART!</strong></p>
+        <div class="bond-summary" id="bondSummary"></div>
+        <p>
+          Този сайт в момента е почти празен – няма още галерия, няма игри, няма готови страници.
+          И точно това е най-хубавото на вашия подарък: <strong>с помощта на AI и вашето въображение вие сте неговите създатели!</strong>
+        </p>
+        <ul class="wish-list">
+          <li>Да имате смелостта да пробвате – дори когато кодът дава грешки или боята излезе извън линията.</li>
+          <li>Да творите заедно – като непобедим екип от програмист и художник.</li>
+          <li>Да пазите любопитството, добрите сърца и усмивките си през цялата нова година.</li>
+        </ul>
+        <p>Весела Коледа и много щури идеи,<br /><strong>Дядо Коледа, Рудолф и джуджетата Коди, Байт и Пиксел ❄️</strong></p>
+
+        <!-- Interactive Elf Messages -->
+        <div class="elf-zone">
+          <button type="button" class="elf-btn" onclick="nextElfMessage()">🧝 Извикай джудже за коледно пожелание</button>
+          <div class="elf-message" id="elfMessage">Натиснете бутона, за да чуете какво ви шепнат джуджетата! ✨</div>
+        </div>
+
+        <!-- 3 First Missions & Subdomain Launchpad -->
+        <div class="next-frame">
+          <div class="next-frame-title">🚀 Първите ви 3 мисии с поддомейни (с тате след празниците)</div>
+          <div class="missions-grid">
+            <div class="mission-card">
+              <div class="mission-icon">🎮</div>
+              <h3>Мисия 1: Мини игра</h3>
+              <p>Направете игра с помощта на AI и я качете на собствен адрес.</p>
+              <span class="subdomain-tag">game.programart.site</span>
+            </div>
+            <div class="mission-card">
+              <div class="mission-icon">🎨</div>
+              <h3>Мисия 2: Арт галерия</h3>
+              <p>Снимайте рисунки и комикси и ги подредете в онлайн изложба.</p>
+              <span class="subdomain-tag">art.programart.site</span>
+            </div>
+            <div class="mission-card">
+              <div class="mission-icon">🧱</div>
+              <h3>Мисия 3: LEGO & micro:bit</h3>
+              <p>Споделяйте проекти, снимки и идеи с мама, тате, баба, дядо и приятели!</p>
+              <span class="subdomain-tag">lego.programart.site</span>
+            </div>
+          </div>
+          <!-- Когато качите първите поддомейни, просто превърнете .mission-card в <a href="https://game.programart.site"> -->
+        </div>
+
+        <!-- All 3 Finale Mini-Games Accessible via Tabs -->
+        <div class="next-frame">
+          <div class="next-frame-title">🧰 Работилницата е отключена — изпробвайте и трите игри!</div>
+          <div class="game-tabs">
+            <button type="button" class="tab-btn" id="tab-0" onclick="switchGameTab(0)">🔔 Саундтрак</button>
+            <button type="button" class="tab-btn" id="tab-1" onclick="switchGameTab(1)">🧱 LEGO съкровища</button>
+            <button type="button" class="tab-btn" id="tab-2" onclick="switchGameTab(2)">🎨 Чертожен лист</button>
+          </div>
+          <div id="finaleGameHost"></div>
+
+          <!-- Shared Idea Board -->
+          <div class="idea-box">
+            <input class="idea-input" id="ideaInput" type="text" maxlength="120" placeholder="Запишете първата си идея за programart.site..." />
+            <button type="button" class="btn-mint" style="padding:11px 18px;" onclick="addIdea()">Добави идея</button>
+          </div>
+          <ul class="idea-list" id="ideaList"></ul>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-option" onclick="resetQuest()">🔄 Започни мисията отначало</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">programart.site · празно платно за големи идеи на Гого и Роско</div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'programart_quest_v7';
+    const TOTAL_STEPS = 6;
+    const SLEIGH_POSITIONS = [36, 78, 86];
+    const TEAM_RULES = [
+      'Никой не оставя другия сам на трудната част',
+      'Споделяме победите наполовина, а грешките – по братски',
+      'Първо помагаме, после се хвалим'
+    ];
+    const PARCEL_LABELS = [
+      'Саундтрак на работилницата',
+      'Карта на съкровищата',
+      'Празен чертожен лист'
+    ];
+    const BADGES = [
+      '❄ Ниво 0 · Начало',
+      '🤝 Ниво 1 · Двоен старт',
+      '🔑 Ниво 2 · Двоен ключ',
+      '🧭 Ниво 3 · Рудолф GPS',
+      '📦 Ниво 4 · Секретна пратка',
+      '🎁 Финал · Пожеланието'
+    ];
+    const ELF_MESSAGES = [
+      '🧝 Коди казва: „Гого, не се страхувай от бъговете — дори на Северния полюс ги оправяме с усмивка!“',
+      '🧝 Пиксел ви маха: „Роско, вече излъсках всички пиксели на programart.site, за да чакат твоите рисунки!“',
+      '🧝 Байт шепне: „Тайна рецепта за супер сайт: 1 щипка код + 2 лъжици въображение + много смях!“',
+      '🦌 Рудолф мига с червения нос: „Новият ви домейн вече е по-бърз от моята шейна!“',
+      '🎅 Дядо Коледа се смее: „Хо-хо-хо! Нямам търпение да видя първата ви игра онлайн!“'
+    ];
+
+    let soundEnabled = true;
+    let audioCtx = null;
+    let state = loadState();
+    let elfMsgIdx = 0;
+    let activeGameTab = 0;
+
+    function playChime(freq = 587, duration = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function playFanfare() {
+      [523, 659, 784, 1046].forEach((f, idx) => {
+        setTimeout(() => playChime(f, 0.22), idx * 110);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggle').textContent = soundEnabled ? '🔔 Звук: ВКЛ' : '🔕 Звук: ИЗКЛ';
+    }
+
+    function hopLogo() {
+      playChime(784, 0.18);
+      const logo = document.getElementById('logo');
+      logo.classList.remove('bounce');
+      void logo.offsetWidth;
+      logo.classList.add('bounce');
+    }
+
+    function defaultState() {
+      return { step: 0, handCode: false, handArt: false, lantern: null, rule: null, lvl3: null, lvl4: null, ideas: [] };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p, ideas: Array.isArray(p.ideas) ? p.ideas : [] };
+      } catch { return defaultState(); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function goToStep(index, celebrate = false) {
+      playChime(523 + index * 55, 0.15);
+      state.step = Math.min(Math.max(index, 0), TOTAL_STEPS - 1);
+      saveState();
+
+      document.querySelectorAll('.step').forEach((el, i) => el.classList.toggle('active', i === state.step));
+      const pct = Math.round(((state.step + 1) / TOTAL_STEPS) * 100);
+      document.getElementById('stepBadge').textContent = BADGES[state.step];
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+
+      if (state.step === 5) {
+        updateBondSummary();
+        switchGameTab(state.lvl4 ?? 0);
+        if (celebrate) {
+          launchConfetti(54);
+          playFanfare();
+        }
+      } else {
+        stopBeatLoop();
+      }
+    }
+
+    /* Step 1 */
+    function toggleHand(role) {
+      playChime(role === 'code' ? 620 : 720, 0.12);
+      if (role === 'code') state.handCode = !state.handCode;
+      if (role === 'art') state.handArt = !state.handArt;
+      saveState();
+      renderHands();
+    }
+
+    function renderHands() {
+      document.getElementById('btn-hand-code').classList.toggle('ready', state.handCode);
+      document.getElementById('btn-hand-art').classList.toggle('ready', state.handArt);
+      document.getElementById('status-code').textContent = state.handCode ? 'Готово!' : 'Чака натискане';
+      document.getElementById('status-art').textContent = state.handArt ? 'Готово!' : 'Чака натискане';
+
+      const count = (state.handCode ? 1 : 0) + (state.handArt ? 1 : 0);
+      document.getElementById('bridgeFill').style.width = `${count * 50}%`;
+
+      const fb = document.getElementById('feedback-1');
+      const next = document.getElementById('next-1');
+      if (count === 2) {
+        fb.textContent = 'Енергийният мост е свързан! Работилницата е готова за Ниво 2.';
+        next.classList.add('show');
+      } else if (count === 1) {
+        fb.textContent = 'Страхотно начало — сега вторият брат да натисне своя бутон!';
+        next.classList.remove('show');
+      } else {
+        fb.textContent = '';
+        next.classList.remove('show');
+      }
+    }
+
+    /* Step 2 */
+    function pickBondPart(kind, value, btn) {
+      playChime(660, 0.12);
+      state[kind] = value;
+      saveState();
+      const selector = kind === 'lantern' ? '[data-lantern]' : '[data-rule-id]';
+      document.querySelectorAll(selector).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      renderBondState();
+    }
+
+    function renderBondState() {
+      const orb = document.getElementById('lanternOrb');
+      const card = document.getElementById('workshopCard');
+      orb.classList.remove('gold', 'mint', 'sky');
+
+      if (state.lantern) {
+        document.querySelector(`[data-lantern="${state.lantern}"]`)?.classList.add('selected');
+        if (state.lantern === 'Златен') { orb.classList.add('gold'); card.style.setProperty('--lantern-glow', 'rgba(246,189,65,0.42)'); }
+        if (state.lantern === 'Ментовозелен') { orb.classList.add('mint'); card.style.setProperty('--lantern-glow', 'rgba(46,196,169,0.42)'); }
+        if (state.lantern === 'Небесносин') { orb.classList.add('sky'); card.style.setProperty('--lantern-glow', 'rgba(78,168,222,0.42)'); }
+        document.getElementById('lanternLabel').textContent = `Фенерът свети в: ${state.lantern}`;
+      } else {
+        card.style.setProperty('--lantern-glow', 'rgba(246,189,65,0.35)');
+        document.getElementById('lanternLabel').textContent = 'Изберете цвят на фенера, за да светне работилницата.';
+      }
+
+      const ruleText = typeof state.rule === 'number' ? TEAM_RULES[state.rule] : state.rule;
+      if (typeof state.rule === 'number') {
+        document.querySelector(`[data-rule-id="${state.rule}"]`)?.classList.add('selected');
+      }
+
+      const fb = document.getElementById('feedback-2');
+      const next = document.getElementById('next-2');
+      if (state.lantern && ruleText) {
+        fb.textContent = `Съюзът е готов: ${state.lantern} фенер + „${ruleText}“!`;
+        next.classList.add('show');
+      } else if (state.lantern || ruleText) {
+        fb.textContent = 'Остава още един ключ — подайте си ролята!';
+        next.classList.remove('show');
+      } else {
+        fb.textContent = '';
+        next.classList.remove('show');
+      }
+    }
+
+    /* Steps 3 & 4 */
+    function pickSimple(level, btn, message, sleighPos = null) {
+      playChime(690, 0.12);
+      const key = `lvl${level}`;
+      state[key] = Number(btn.dataset[key]);
+      saveState();
+      document.querySelectorAll(`[data-${key}]`).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById(`feedback-${level}`).textContent = message;
+      document.getElementById(`next-${level}`).classList.add('show');
+      if (sleighPos !== null) document.getElementById('sleighMover').style.left = `${sleighPos}%`;
+    }
+
+    /* Finale Helpers */
+    function updateBondSummary() {
+      const lantern = state.lantern || 'Златен';
+      const ruleText = (typeof state.rule === 'number' ? TEAM_RULES[state.rule] : state.rule) || TEAM_RULES[0];
+      const parcelText = PARCEL_LABELS[state.lvl4] || PARCEL_LABELS[0];
+      document.getElementById('bondSummary').innerHTML =
+        `Отборен печат на Гого и Роско: <strong>${lantern}</strong> фенер · правило <strong>„${ruleText}“</strong> · първа пратка: <strong>${parcelText}</strong>.`;
+    }
+
+    function nextElfMessage() {
+      playChime(740, 0.14);
+      document.getElementById('elfMessage').textContent = ELF_MESSAGES[elfMsgIdx];
+      elfMsgIdx = (elfMsgIdx + 1) % ELF_MESSAGES.length;
+      launchConfetti(14);
+    }
+
+    /* Idea Board */
+    function addIdea() {
+      const input = document.getElementById('ideaInput');
+      const text = input.value.trim();
+      if (!text) return;
+      playChime(760, 0.1);
+      state.ideas.push(text);
+      saveState();
+      input.value = '';
+      renderIdeas();
+    }
+
+    function removeIdea(idx) {
+      playChime(420, 0.08);
+      state.ideas.splice(idx, 1);
+      saveState();
+      renderIdeas();
+    }
+
+    function renderIdeas() {
+      const list = document.getElementById('ideaList');
+      list.innerHTML = '';
+      state.ideas.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'idea-item';
+        const span = document.createElement('span');
+        span.textContent = `💡 ${item}`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'idea-del';
+        del.title = 'Премахни идеята';
+        del.textContent = '×';
+        del.onclick = () => removeIdea(idx);
+        li.append(span, del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('ideaInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addIdea();
+      }
+    });
+
+    /* Reset */
+    function resetQuest() {
+      stopBeatLoop();
+      const savedIdeas = state.ideas;
+      state = { ...defaultState(), ideas: savedIdeas };
+      saveState();
+      document.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected'));
+      ['feedback-1', 'feedback-2', 'feedback-3', 'feedback-4'].forEach(id => { document.getElementById(id).textContent = ''; });
+      ['next-1', 'next-2', 'next-3', 'next-4'].forEach(id => { document.getElementById(id).classList.remove('show'); });
+      document.getElementById('sleighMover').style.left = '8%';
+      renderHands();
+      renderBondState();
+      goToStep(0);
+    }
+
+    /* Confetti */
+    function launchConfetti(count = 48) {
+      const layer = document.getElementById('confettiLayer');
+      const colors = ['#ef6f6c', '#f6bd41', '#2ec4a9', '#4ea8de', '#9b72cf'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${2.0 + Math.random() * 2.0}s`;
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    /* Finale Mini-Games */
+    let canvas = null, ctx = null, drawing = false;
+    let brushColor = '#2b3a4a';
+    let brushSize = 4;
+    let beatTimer = null;
+    let foundSecrets = new Set();
+
+    function stopBeatLoop() {
+      if (beatTimer) {
+        clearInterval(beatTimer);
+        beatTimer = null;
+      }
+    }
+
+    function switchGameTab(tabIdx) {
+      activeGameTab = tabIdx;
+      [0, 1, 2].forEach(i => document.getElementById(`tab-${i}`)?.classList.toggle('active', i === tabIdx));
+      renderFinaleGame(tabIdx);
+    }
+
+    function renderFinaleGame(choice) {
+      stopBeatLoop();
+      const host = document.getElementById('finaleGameHost');
+      if (!host) return;
+
+      if (choice === 0) {
+        host.innerHTML = `
+          <div class="game-panel">
+            <p style="margin-bottom:8px;"><strong>Сложете коледен ритъм заедно:</strong> Гого пуска кода и звънчетата, Роско – молива и бас ритъма.</p>
+            <div class="sound-pads">
+              <button type="button" class="pad-btn" onclick="triggerBeat(523, '🔔 Звънче', this)">🔔 Звънче</button>
+              <button type="button" class="pad-btn" onclick="triggerBeat(330, '⌨️ Клик на код', this)">⌨️ Клик на код</button>
+              <button type="button" class="pad-btn" onclick="triggerBeat(659, '✏️ Щрих с молив', this)">✏️ Щрих с молив</button>
+              <button type="button" class="pad-btn" onclick="triggerBeat(784, '⭐ Звездичка', this)">⭐ Звездичка</button>
+              <button type="button" class="pad-btn" onclick="toggleAutoJam(this)">▶ Авто-ритъм</button>
+            </div>
+            <div class="sequencer-log" id="beatLog">Натиснете бутон, за да запишете първия такт!</div>
+          </div>
+        `;
+      } else if (choice === 1) {
+        foundSecrets = new Set();
+        const pool = ['🧱', '⭐', '🧭', '❄️', '❄️', '❄️', '❄️', '❄️', '❄️', '❄️', '❄️', '❄️'];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const secrets = new Set(['🧱', '⭐', '🧭']);
+        const cells = pool.map(icon =>
+          `<button type="button" class="tile-btn" data-secret="${secrets.has(icon) ? icon : ''}" onclick="revealTile(this, '${icon}')">?</button>`
+        ).join('');
+        host.innerHTML = `
+          <div class="game-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong>Открийте 3-те скрити блокчета (🧱, ⭐, 🧭) на джуджетата:</strong>
+              <button type="button" class="btn-option" style="padding:5px 12px; font-size:0.88rem;" onclick="renderFinaleGame(1)">🔀 Разбъркай отново</button>
+            </div>
+            <div class="treasure-grid">${cells}</div>
+            <div class="sequencer-log" id="treasureLog">Намерени съкровища: 0 / 3</div>
+          </div>
+        `;
+      } else {
+        host.innerHTML = `
+          <div class="game-panel">
+            <div class="sheet-prompt">
+              <span class="sheet-chip">Предизвикателство: „Коледен робот с шапка“</span>
+              <button type="button" class="btn-option" style="padding:5px 12px; font-size:0.88rem;" onclick="stampIdeaOnCanvas()">⭐ Постави звезда</button>
+              <button type="button" class="btn-option" style="padding:5px 12px; font-size:0.88rem;" onclick="downloadDrawing()">💾 Запази PNG</button>
+            </div>
+            <div class="canvas-toolbar">
+              <span>Цвят:</span>
+              <button type="button" class="swatch active" style="background:#2b3a4a" onclick="setBrush('#2b3a4a', this)"></button>
+              <button type="button" class="swatch" style="background:#ef6f6c" onclick="setBrush('#ef6f6c', this)"></button>
+              <button type="button" class="swatch" style="background:#f6bd41" onclick="setBrush('#f6bd41', this)"></button>
+              <button type="button" class="swatch" style="background:#2ec4a9" onclick="setBrush('#2ec4a9', this)"></button>
+              <button type="button" class="swatch" style="background:#4ea8de" onclick="setBrush('#4ea8de', this)"></button>
+              <button type="button" class="swatch" style="background:#9b72cf" onclick="setBrush('#9b72cf', this)"></button>
+              <button type="button" class="btn-option" style="padding:4px 10px; font-size:0.84rem;" onclick="setBrushSize(3)">Тънка</button>
+              <button type="button" class="btn-option" style="padding:4px 10px; font-size:0.84rem;" onclick="setBrushSize(8)">Дебела</button>
+              <button type="button" class="btn-option" style="padding:4px 10px; font-size:0.84rem; margin-left:auto;" onclick="clearCanvas()">Изчисти</button>
+            </div>
+            <canvas id="drawPad" width="760" height="210"></canvas>
+          </div>
+        `;
+        brushColor = '#2b3a4a';
+        brushSize = 4;
+        initCanvasPad();
+      }
+    }
+
+    function triggerBeat(freq, label, btn) {
+      playChime(freq, 0.16);
+      btn.classList.add('active-beat');
+      setTimeout(() => btn.classList.remove('active-beat'), 220);
+      const log = document.getElementById('beatLog');
+      if (log) log.textContent = `Последен такт: ${label} — супер ритъм!`;
+    }
+
+    function toggleAutoJam(btn) {
+      if (beatTimer) {
+        stopBeatLoop();
+        btn.textContent = '▶ Авто-ритъм';
+        return;
+      }
+      const notes = [523, 659, 784, 659];
+      let i = 0;
+      btn.textContent = '⏹ Спри ритъма';
+      beatTimer = setInterval(() => {
+        playChime(notes[i % notes.length], 0.13);
+        const log = document.getElementById('beatLog');
+        if (log) log.textContent = `Авто-ритъм на работилницата: такт ${i + 1}`;
+        i++;
+      }, 360);
+    }
+
+    function revealTile(btn, icon) {
+      if (btn.dataset.revealed) return;
+      btn.dataset.revealed = '1';
+      btn.textContent = icon;
+      if (btn.dataset.secret) {
+        btn.classList.add('found');
+        foundSecrets.add(icon);
+        playChime(740, 0.18);
+      } else {
+        playChime(390, 0.08);
+      }
+      const log = document.getElementById('treasureLog');
+      if (log) {
+        if (foundSecrets.size >= 3) {
+          log.textContent = '🎉 Браво! Намерихте всички 3 съкровища (🧱 ⭐ 🧭) — картата е готова!';
+          launchConfetti(20);
+        } else {
+          log.textContent = `Намерени съкровища: ${foundSecrets.size} / 3`;
+        }
+      }
+    }
+
+    function setBrush(color, btn) {
+      brushColor = color;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setBrushSize(size) {
+      brushSize = size;
+      if (ctx) ctx.lineWidth = size;
+    }
+
+    function clearCanvas() {
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function initCanvasPad() {
+      canvas = document.getElementById('drawPad');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = brushSize;
+
+      const getCanvasPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
+        };
+      };
+
+      ['mousedown', 'touchstart'].forEach(ev => canvas.addEventListener(ev, e => {
+        drawing = true;
+        const p = getCanvasPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        e.preventDefault();
+      }, { passive: false }));
+
+      ['mousemove', 'touchmove'].forEach(ev => canvas.addEventListener(ev, e => {
+        if (!drawing) return;
+        const p = getCanvasPos(e);
+        ctx.strokeStyle = brushColor;
+        ctx.lineWidth = brushSize;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        e.preventDefault();
+      }, { passive: false }));
+
+      ['mouseup', 'mouseleave', 'touchend'].forEach(ev => canvas.addEventListener(ev, () => { drawing = false; }));
+    }
+
+    function stampIdeaOnCanvas() {
+      if (!ctx || !canvas) return;
+      playChime(820, 0.16);
+      const cx = canvas.width * 0.5;
+      const cy = canvas.height * 0.5;
+      ctx.save();
+      ctx.fillStyle = '#f6bd41';
+      ctx.strokeStyle = '#2b3a4a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 44 : 19;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function downloadDrawing() {
+      if (!canvas) return;
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = canvas.width;
+      exportCanvas.height = canvas.height;
+      const ectx = exportCanvas.getContext('2d');
+      ectx.fillStyle = '#fffdf8';
+      ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      ectx.drawImage(canvas, 0, 0);
+      const link = document.createElement('a');
+      link.download = 'programart-risunka.png';
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    /* Ambient Snowflakes */
+    const ambient = document.getElementById('ambientLayer');
+    const symbols = ['❄', '✦', '•'];
+    for (let i = 0; i < 24; i++) {
+      const fl = document.createElement('div');
+      fl.className = 'flake';
+      fl.textContent = symbols[i % symbols.length];
+      fl.style.fontSize = `${10 + Math.random() * 12}px`;
+      fl.style.left = `${Math.random() * 100}%`;
+      fl.style.animationDuration = `${9 + Math.random() * 10}s`;
+      fl.style.animationDelay = `${-Math.random() * 14}s`;
+      ambient.appendChild(fl);
+    }
+
+    /* Restore Saved Progress */
+    renderHands();
+    renderBondState();
+    if (state.lvl3 !== null) {
+      document.querySelector(`[data-lvl3="${state.lvl3}"]`)?.classList.add('selected');
+      document.getElementById('feedback-3').textContent = 'Отговорът ви е запазен!';
+      document.getElementById('next-3').classList.add('show');
+      document.getElementById('sleighMover').style.left = `${SLEIGH_POSITIONS[state.lvl3] ?? 78}%`;
+    }
+    if (state.lvl4 !== null) {
+      document.querySelector(`[data-lvl4="${state.lvl4}"]`)?.classList.add('selected');
+      document.getElementById('feedback-4').textContent = 'Отговорът ви е запазен!';
+      document.getElementById('next-4').classList.add('show');
+    }
+    renderIdeas();
+    goToStep(state.step);
+  </script>
+</body>
+</html>
